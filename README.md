@@ -2,7 +2,7 @@
 
 [![npm 最新版本](https://img.shields.io/npm/v/dsh-session-purge.svg)](https://www.npmjs.com/package/dsh-session-purge)
 
-[中文](./README.md) | [English](https://github.com/verdana/dsh-session-purge/blob/main/README.en.md)
+[中文](./README.md) | [English](https://github.com/verdana/dsh-session-purge/blob/main/README.en.md) | [Русский](https://github.com/verdana/dsh-session-purge/blob/main/README.ru.md)
 
 给 DeepSeek Harness (DSH) 的会话删除加一个**回收站**：删除不再不可恢复，而是把会话**原样移入
 回收站**，可以随时复原、也可以真实删除；回收站不会无限增长——默认保留 30 天，到期自动清理。
@@ -54,7 +54,7 @@ dsh plugin --profile web remove dsh-session-purge
 
 鼠标悬停任意会话行 → 点 `⋯` → **移入回收站** → 确认；在会话行上直接右键打开的是同一个
 菜单，两条路径完全等价。该行立即从列表消失，回收站（弹窗或整页）里出现这条记录。
-菜单项、弹窗、整页与设置页都跟随 DSH 的界面语言（中文界面显示中文，英文界面显示英文）。
+菜单项、弹窗、整页与设置页都跟随 DSH 的界面语言（内置中文、英文、俄文三套文案，其余语言回落到中文）。
 
 ### 打开回收站
 

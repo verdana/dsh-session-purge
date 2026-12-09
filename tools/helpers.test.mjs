@@ -542,7 +542,12 @@ test('client dictionaries stay in sync (a missing key renders as the raw key)', 
 
     const zh = keysOf(section('zh'));
     const en = keysOf(section('en'));
+    const ru = keysOf(section('ru'));
     assert.deepEqual(en, zh, 'zh/en dictionary keys must match');
+    // A locale that lags behind the other two renders raw keys ("bin.loadMore")
+    // on a Russian UI, so ru is held to the same key-for-key parity.
+    assert.deepEqual(ru, en, 'ru/en dictionary keys must match');
+    assert.equal(ru.length, 103, 'the ru dictionary lost or gained a key');
     // Every literal tr("...") key resolves; the dynamic ones are "error." + code.
     for (const key of [...src.matchAll(/tr\("([^"]+)"/g)].map((m) => m[1])) {
         if (key === 'error.') continue;
@@ -665,6 +670,38 @@ test('tr tolerates a broken or missing locale service', () => {
     assert.equal(typeof MENU.tr('menu.trashSession'), 'string');
 });
 
+test('tr selects the Russian dictionary for ru and ru-RU, and keeps the others', () => {
+    const withLocale = (active) => clientModule.__testMountLocale({
+        get: (name) => (name === 'locale' ? { getLocale: () => ({ active }) } : undefined),
+    });
+
+    withLocale('ru');
+    assert.equal(MENU.tr('menu.trashSession'), 'Переместить в корзину');
+    assert.equal(MENU.tr('sidebar.trash'), 'Корзина');
+    assert.equal(MENU.tr('bin.count', { n: 3 }), 'Сеансов: 3');
+    assert.equal(MENU.tr('error.live'), 'Сеанс выполняется — остановите его (или дождитесь завершения) и повторите');
+
+    // A regional tag picks the same dictionary: `active` is matched by prefix.
+    withLocale('ru-RU');
+    assert.equal(MENU.tr('menu.trashSession'), 'Переместить в корзину');
+    // …and the match is case-insensitive, as locale ids arrive both ways.
+    withLocale('RU');
+    assert.equal(MENU.tr('menu.trashSession'), 'Переместить в корзину');
+
+    // The two older dictionaries still win for their own locales.
+    withLocale('en');
+    assert.equal(MENU.tr('menu.trashSession'), 'Move to recycle bin');
+    withLocale('zh');
+    assert.equal(MENU.tr('menu.trashSession'), '移入回收站');
+    // A locale without a dictionary keeps the previous fallback (Chinese), so
+    // this patch changes nothing for ja/de/fr/es/pt.
+    withLocale('ja');
+    assert.equal(MENU.tr('menu.trashSession'), '移入回收站');
+    // An unknown key still degrades to the key itself in the ru path.
+    withLocale('ru');
+    assert.equal(MENU.tr('no.such.key'), 'no.such.key');
+});
+
 test('the locale lookup is lazy, not a one-shot capture at apply time', () => {
     // Structural backstop: `tr` must reach the locale through `liveLocale()`.
     // Re-binding `localeService` directly inside `tr` would reintroduce the
@@ -690,7 +727,7 @@ test('the client module exposes its menu helpers to this suite', () => {
     assert.equal(typeof MENU.isSessionMenuDom, 'function');
     assert.equal(typeof MENU.archiveIndex, 'function');
     assert.equal(typeof MENU.nodeFromFiber, 'function');
-    assert.equal(MENU.SESSION_MENU_SEQUENCES.length, 2);
+    assert.equal(MENU.SESSION_MENU_SEQUENCES.length, 3);
 });
 
 test('a plain three-row menu is detected and anchors the insert after archive', () => {
@@ -702,6 +739,15 @@ test('a plain three-row menu is detected and anchors the insert after archive', 
 
 test('a plain three-row English menu is detected', () => {
     const labels = ['Rename', 'Fork session', 'Archive session'];
+    assert.equal(MENU.matchesSequence(labels), true);
+    assert.equal(MENU.archiveIndex(labels), 2);
+});
+
+test('a plain three-row Russian menu is detected', () => {
+    // Strings as they render in a Russian UI (DSH 0.2.2-rc.5): the rename verb
+    // is the short row label, not the dialog title "Переименовать сеанс".
+    const labels = ['Переименовать', 'Создать ответвление сеанса', 'Архив сеанса'];
+    assert.equal(labels.length, 3);
     assert.equal(MENU.matchesSequence(labels), true);
     assert.equal(MENU.archiveIndex(labels), 2);
 });
@@ -727,6 +773,36 @@ test('0.2.1 English menu labels are detected', () => {
     assert.equal(MENU.archiveIndex(raw), 3);
 });
 
+test('0.2.2 Russian menu labels (pin row, keycaps, Copy Session ID) are detected', () => {
+    // The 0.2.2 shape as it renders in Russian: a pin row first, every built-in
+    // verb carrying a keycap, and the untranslated "Session ID" row last.
+    const raw = [
+        'Закрепить сеанс',
+        'ПереименоватьCtrl+Shift+R',
+        'Создать ответвление сеансаCtrl+Shift+F',
+        'Архив сеансаCtrl+Alt+A',
+        'Копировать идентификатор сеанса',
+    ];
+    assert.equal(raw.length, 5, 'precondition: 0.2.2 has five built-in rows');
+    assert.equal(MENU.matchesSequence(raw), true);
+    assert.equal(MENU.archiveIndex(raw), 3,
+        'the delete entry must land between archive and the Session ID row');
+
+    // The same menu as DOM, through the real menuItemLabels.
+    const dom = fakeMenu([
+        { label: 'Закрепить сеанс' },
+        { label: 'Переименовать', keys: 'Ctrl+Shift+R' },
+        { label: 'Создать ответвление сеанса', keys: 'Ctrl+Shift+F' },
+        { label: 'Архив сеанса', keys: 'Ctrl+Alt+A' },
+        { label: 'Копировать идентификатор сеанса' },
+    ]);
+    assert.deepEqual(MENU.menuItemLabels(dom),
+        ['Закрепить сеанс', 'Переименовать', 'Создать ответвление сеанса', 'Архив сеанса',
+            'Копировать идентификатор сеанса']);
+    assert.equal(MENU.isSessionMenuDom(dom), true);
+    assert.equal(MENU.archiveIndex(MENU.menuItemLabels(dom)), 3);
+});
+
 test('plugin rows appended after the built-in block do not break detection', () => {
     const raw = [
         '置顶会话', '重命名Ctrl+Shift+R', '分叉会话Ctrl+Shift+F', '归档会话Ctrl+Alt+A',
@@ -749,6 +825,60 @@ test('an archived row anchors on the unarchive verb', () => {
     const archivedEnglish = ['Pin session', 'RenameCtrl+Shift+R', 'Fork sessionCtrl+Shift+F', 'Unarchive session'];
     assert.equal(MENU.matchesSequence(archivedEnglish), true);
     assert.equal(MENU.archiveIndex(archivedEnglish), 3);
+});
+
+test('an archived Russian row anchors on the unarchive verb', () => {
+    const raw = [
+        'Закрепить сеанс',
+        'ПереименоватьCtrl+Shift+R',
+        'Создать ответвление сеансаCtrl+Shift+F',
+        'Разархивировать сеансCtrl+Alt+A',
+    ];
+    // Разархивировать сеанс takes the archive slot, so detection must pass too —
+    // otherwise the anchor is found but never reached (the old bug).
+    assert.equal(MENU.matchesSequence(raw), true);
+    assert.equal(MENU.archiveIndex(raw), 3);
+
+    const dom = fakeMenu([
+        { label: 'Переименовать', keys: 'Ctrl+Shift+R' },
+        { label: 'Создать ответвление сеанса', keys: 'Ctrl+Shift+F' },
+        { label: 'Разархивировать сеанс', keys: 'Ctrl+Alt+A' },
+    ]);
+    assert.equal(MENU.isSessionMenuDom(dom), true);
+    assert.equal(MENU.archiveIndex(MENU.menuItemLabels(dom)), 2);
+});
+
+test('the Russian workspace menu is refused, though it shares Переименовать', () => {
+    // Sidebar workspace rows offer rename/delete-workspace; the first verb is
+    // literally the session rename verb, so a prefix-only match would inject a
+    // delete entry into a workspace menu and destroy the wrong thing.
+    assert.equal(MENU.matchesSequence(['Переименовать', 'Удалить рабочую область']), false);
+    assert.equal(MENU.archiveIndex(['Переименовать', 'Удалить рабочую область']), -1);
+    // The view-options menu and a lone verb are refused as well.
+    assert.equal(MENU.matchesSequence(['фильтровать архивированные сеансы']), false);
+    assert.equal(MENU.matchesSequence(['Переименовать']), false);
+    // Order still matters: archive before fork is not the built-in sequence.
+    assert.equal(MENU.matchesSequence(['Архив сеанса', 'Создать ответвление сеанса', 'Переименовать']), false);
+});
+
+test('the Russian shell anchors and aria-label are registered alongside zh/en', () => {
+    // Order is priority order (the zh label first, then en), so the Russian
+    // strings are appended, never prepended.
+    assert.deepEqual(MENU.TRASH_ANCHOR_LABELS[0], ['添加工作区', 'Add workspace', 'Добавить рабочую область']);
+    assert.deepEqual(MENU.TRASH_ANCHOR_LABELS[1], ['视图选项', 'View options', 'Посмотреть варианты']);
+    assert.deepEqual(MENU.ACCOUNT_MENU_LABELS, ['账号菜单', 'Account menu', 'Меню аккаунта']);
+    assert.deepEqual(MENU.SETTINGS_MENU_ITEM_LABELS, ['设置', 'Settings', 'Настройки']);
+    // The session-row verb set, third in priority order.
+    assert.deepEqual(MENU.SESSION_MENU_SEQUENCES[2],
+        ['Переименовать', 'Создать ответвление сеанса', ['Архив сеанса', 'Разархивировать сеанс']]);
+
+    // The ⋯ button's aria-label: the title is the only variable part.
+    assert.equal(MENU.parseAnchorTitle('Действия сеанса для Мой сеанс'), 'Мой сеанс');
+    assert.equal(MENU.parseAnchorTitle('Session actions for Alpha'), 'Alpha');
+    // The workspace-row button uses the same sentence with a different noun and
+    // must not be read as a session row.
+    assert.equal(MENU.parseAnchorTitle('Действия рабочей области для proj'), null);
+    assert.equal(MENU.parseAnchorTitle(''), null);
 });
 
 test('unrelated menus are refused, so no delete item is injected into them', () => {
