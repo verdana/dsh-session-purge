@@ -9,7 +9,10 @@
  *      dependency + `dsh.profile.bundles` entry appear in the profile manifest;
  *   2. the host half loads             → `GET /session-purge/state` answers 200
  *      with `persistence: true` (its HTTP route only exists if the plugin's
- *      `apply()` ran);
+ *      `apply()` ran). Since DSH 0.2.2 the web server authenticates every
+ *      non-root request by default, so the check first exchanges the printed
+ *      `/?token=` URL for the browser cookie; a DSH that prints no token is
+ *      queried without one (the pre-authentication behavior);
  *   3. it sees a real session          → the fixture session is listed.
  *
  * The user's own `~/.dsh` is never touched: DSH_HOME points at a temp directory
@@ -135,6 +138,21 @@ async function waitFor(label, predicate, timeoutMs = STEP_TIMEOUT_MS) {
     }
 }
 
+/**
+ * Exchange the launch URL `dsh web` prints for the browser cookie the server
+ * mints. Returns undefined when the server printed no token (a DSH older than
+ * the default authentication, whose routes can be queried directly).
+ */
+async function signIn(output) {
+    const authUrl = /http:\/\/127\.0\.0\.1:\d+\/\?token=\S+/.exec(output)?.[0];
+    if (authUrl === undefined) return undefined;
+    const response = await fetch(authUrl, { redirect: 'manual', signal: AbortSignal.timeout(4000) });
+    const cookies = response.headers.getSetCookie?.() ?? [];
+    const cookie = cookies.map((value) => value.split(';')[0]).join('; ');
+    if (cookie === '') throw new Error(`登录 ${authUrl} 返回 HTTP ${String(response.status)} 但没有 Set-Cookie`);
+    return cookie;
+}
+
 // ── main ─────────────────────────────────────────────────────────────────────
 let home;
 let server;
@@ -202,12 +220,25 @@ try {
     }
     ok('已启动');
 
+    let cookie;
+    try {
+        cookie = await signIn(output);
+    }
+    catch (error) {
+        fail(`取登录 cookie 失败：${String(error.message)}`);
+    }
+    if (cookie === undefined) info('服务器未打印 token（旧版 DSH），直接请求插件路由');
+    else ok('已用 token 换取浏览器 cookie');
+
     const state = await waitFor('插件路由 /session-purge/state', async () => {
+        const headers = { Host: `127.0.0.1:${String(serverPort)}` };
+        if (cookie !== undefined) headers.cookie = cookie;
         const response = await fetch(`http://127.0.0.1:${String(serverPort)}/session-purge/state`, {
-            headers: { Host: `127.0.0.1:${String(serverPort)}` },
+            headers,
             signal: AbortSignal.timeout(4000),
         });
         if (response.ok) return response.json();
+        if (response.status === 401) throw new Error('HTTP 401：登录 cookie 未被接受');
         if (response.status !== 404) throw new Error(`HTTP ${String(response.status)}`);
         return undefined;
     }).catch((error) => fail(`${String(error.message)}\n${output.slice(-1200)}`));

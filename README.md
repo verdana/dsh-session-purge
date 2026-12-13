@@ -194,7 +194,10 @@ registry 不可达时静默跳过，只留下版本号，不影响任何设置�
   `client-modules` 正常组合下发（[docs/compat-0.2.2-rc.2.md](https://github.com/verdana/dsh-session-purge/blob/main/docs/compat-0.2.2-rc.2.md)）。rc.3 没有单独跑过，
   它与相邻两版只差 tooltip 与日志输出层面；rc.2 → rc.5 之间插件依赖的契约面全程未变（详见
   [docs/compat-0.2.1-rc.5.md](https://github.com/verdana/dsh-session-purge/blob/main/docs/compat-0.2.1-rc.5.md)）。
-  支持面为 0.2.x（0.2.0-rc.2 起）；0.1.x 的旧菜单与 props 形态已不再适配。
+  支持面为 0.2.x（0.2.0-rc.2 起）到 `0.3.0-rc.1`；0.1.x 的旧菜单与 props 形态已不再适配。
+  这一范围也写进了 `package.json` 的 `engines.dsh`，DSH 装载插件时会自行校验，超出范围的
+  宿主会被版本门拦下。最新的 rc.1 复核见
+  [docs/compat-0.3.0-rc.1.md](https://github.com/verdana/dsh-session-purge/blob/main/docs/compat-0.3.0-rc.1.md)。
 - Node.js `^22.19.0 || >=24`（`package.json` 的 `engines`；实际以 `dsh web` 用的
   那份 Node 为准）。
 - 零依赖、零编译，Windows / Linux / macOS 同一份代码。

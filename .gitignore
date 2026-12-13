@@ -5,5 +5,11 @@ node_modules/
 .probe-home/
 # isolated DSH install and evidence used by the 0.2.1 compatibility audit
 .compat-run/
+# isolated DSH 0.2.3-alpha.4 install, profile and probe evidence
+.probe/
+# npm cache redirected into the workspace by the alpha.4 probe
+.npm-cache/
+# DSH's own working state for the session opened in this repo
+.dsh/
 tools/.*.json
 .workbuddy/

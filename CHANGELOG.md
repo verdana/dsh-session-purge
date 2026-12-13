@@ -11,6 +11,37 @@
 
 ### 文档
 
+- 完成 DSH `0.3.0-rc.1` 兼容性核查并留档 `docs/compat-0.3.0-rc.1.md`：alpha.1→rc.1 是 21 个
+  commit、693 个文件（去掉 `package.json` 只剩 223 行），承载契约的 65 个文件 `+65/−65` 全是
+  版本号，插件依赖的六个浏览器包也只有 `package.json` 变化，因此**结论是无阻断项**。13 项 Host
+  契约与 18 项浏览器锚点逐一复核后全部不变（右键菜单归档仍是最后一项 order 600，设置/侧栏/
+  主面板锚点行号不变）。本轮落了两处码：`package.json` 补 `"engines": { "dsh":
+  ">=0.2.0-rc.2 <0.4.0-0" }`（用 rc.1 自带 semver + includePrerelease 做了真值表验证），
+  `tools/smoke-install.mjs` 改为先用 `/?token=` 换 cookie 再请求插件路由（默认 `required`
+  认证下 401 曾让门超时）。把当前工作树装进隔离 rc.1 实例后实跑 state/trash/restore/empty/sweep，
+  客户端 boot graph 94 entries、bundle 168610 B、`inject` 边解析成功，三个测试文件 135 项在
+  进程内全过；浏览器 DOM 与 smoke 端到端仍受本机 spawn 限制（登录逻辑已用等价 fetch 验证）。
+- 完成 DSH `0.2.3-alpha.4` 兼容性核查并留档 `docs/compat-0.2.3-alpha.4.md`：rc.5→alpha.4 是 0.2.3
+  的首个 alpha，4235 个 commit、12029 个文件（去掉 `package.json` 仍有 11534 个），承载契约的包去掉
+  版本号后仍有 917 个文件是真源码变化，因此这轮不能按「只有版本号」举证，改为逐锚点复核 12 项 Host
+  契约与 18 项浏览器锚点。结论：**无阻断项，产品代码零改动**；两处行为变化需要跟——WebServer 路由
+  新增 `auth` 且**默认 `required`**（插件 5 处 `register` 未声明，浏览器带 cookie 正常，裸脚本/curl
+  得到 401、跨源 403），以及新增的插件版本门只读 `engines.dsh` / peerDependencies（本插件未声明，
+  故不被拦，但也失去保护）。隔离安装 alpha.4 后实跑 9 类端点、trash→restore/purge/empty/sweep 闭环
+  与客户端 bundle 下发（`__DSH_BOOT__` 91 条 entry，`inject` 边解析成功）。浏览器 DOM 未实跑：本机
+  沙箱禁止 spawn 任何外部可执行文件。
+- 完成 DSH `0.3.0-alpha.1` 兼容性核查并留档 `docs/compat-0.3.0-alpha.1.md`：alpha.4→0.3.0-alpha.1 是
+  744 个 commit、3763 个文件（去掉 `package.json` 仍有 3291 个），但改动重心在新实验包组
+  `packages/experimental`（1121 个文件）与 `host/device-hub`，承载契约的包去掉版本号后只剩 346 个文件
+  变化。结论：**无阻断项，产品代码零改动**；WebServer 认证模型逐字未变（插件 5 处路由仍默认
+  `required`：带 cookie 200、裸请求 401、跨源 403），`sessions`/`agents`/`workspaceRegistry` 对外面
+  不变（`session-store` 内部改 `sessionData` state，`agents.enter()` 仍单参、`unarchiveSession` 钩子
+  仍无 try/catch）。唯一相关新增是 `SessionOrigin 'rewind'`：不新增菜单项、归档仍是最后一项
+  （order 600），但 rewind 子会话可能让插件「按标题唯一匹配」的回退遇到重名。隔离安装
+  0.3.0-alpha.1 后实跑 9 类端点、trash→restore/empty/sweep 闭环与客户端 bundle 下发
+  （`__DSH_BOOT__` 94 条 entry、bundle 168610 B，`inject` 边解析成功）。18 项浏览器锚点全部不变
+  （`ui-sidebar`/`ui-settings`/`ui-workspace`/`ui-context-menu`/`ui-theme`/`client-locale` 只改
+  `package.json`）。浏览器 DOM 与插件测试套件仍未实跑：本机沙箱禁止 spawn 外部可执行文件。
 - 完成 DSH `0.2.2-rc.4` 兼容性核查并留档 `docs/compat-0.2.2-rc.4.md`：rc.3→rc.4 的 395 个
   文件里 379 个是 `package.json` 的版本号，去掉后只剩 16 个（llm-deepseek 内容安全/拒答、
   liveshare tunnel worker、升级指引、会话快照）；承载 Host 16 项与浏览器 18 项契约的包

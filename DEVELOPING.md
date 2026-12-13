@@ -24,7 +24,8 @@
 - `docs/compat-0.2.1-rc.5.md` — rc.4 → rc.5 的增量核查（历史切片）
 - `docs/compat-0.2.2-rc.1.md` — 0.2.2-alpha.3 → rc.1 的增量核查（当时只改了 vendor 版本号）
 - `docs/compat-0.2.2-rc.2.md` — rc.1 → rc.2 的增量核查（0.5.8 时期）
-- `docs/compat-0.2.2-rc.3.md` — rc.2 → rc.3 的增量核查（当前支持面的依据）
+- `docs/compat-0.2.2-rc.3.md` — rc.2 → rc.3 的增量核查（0.5.8 时期）
+- `docs/compat-0.3.0-rc.1.md` — 0.3.0-rc.1 的增量核查（当前支持面的依据）
 
 ## 本地开发
 
@@ -152,7 +153,7 @@ npm run release -- --bump patch --smoke   # 真发布并冒烟
 ## 跨版本兼容
 
 浏览器半靠 DOM 嗅探会话行菜单（上游没有可用扩展点），菜单形状是主要需要随版本走
-的部分。支持面为 0.2.x（0.2.0-rc.2 起）；0.1.x 的菜单与 props 差异已不再适配：
+的部分。支持面为 0.2.x（0.2.0-rc.2 起）到 `0.3.0-rc.1`；0.1.x 的菜单与 props 差异已不再适配：
 
 | | 0.2.1-rc.2 – rc.5 | 0.2.2-rc.2 / rc.3 |
 |---|---|---|
@@ -165,6 +166,19 @@ npm run release -- --bump patch --smoke   # 真发布并冒烟
 `0.2.2-rc.3` 未改上表任何形状：它只在「新建会话」行外面包了一层 `div.newSessionRow` 并新增
 `sidebar.session.action` HOC 槽（作用是「包一层」，插件不占用），以及为别的插件新增
 `workspace.picker` 组件工厂槽。行 ⋯ 触发器、`.headerActions` 锚点、菜单基元与槽位行号全部不变。
+
+`0.2.3-alpha.4`、`0.3.0-alpha.1` 与 `0.3.0-rc.1` 同样未改上表任何形状：alpha.4 只在 rename 与
+fork 之间插入 read-state 菜单项（`order 250`，归档仍是最后一项 `order 600`）；alpha.1 与 rc.1
+里 `ui-workspace` / `ui-sidebar` / `ui-settings` / `ui-context-menu` / `ui-theme` /
+`client-locale` 只改 `package.json`，18 项 DOM 锚点逐一复核后全部不变；rc.1 新增的
+`ui-session-panel` 活动项槽与 `ui-subagent` 行操作槽都是新增扩展点，不碰这几处锚点。
+三份核查见 `docs/compat-0.2.3-alpha.4.md`、`docs/compat-0.3.0-alpha.1.md` 与
+`docs/compat-0.3.0-rc.1.md`。
+
+`package.json` 现在声明了 `engines.dsh`（`>=0.2.0-rc.2 <0.4.0-0`）。DSH 的版本门读这个字段且
+按 `includePrerelease` 匹配，范围外的宿主会直接拒绝装载插件，范围见
+`docs/compat-0.3.0-rc.1.md` 的真值表；扩大支持面前先复核锚点，再同步改这里与
+`tools/smoke-install.mjs` 的说明。
 
 插件按「内置三项作为有序子序列」识别菜单（不要求恰好三项），按 `aria-hidden` 过滤
 键帽，把「删除会话」插在「归档会话」之后；归档行的第三项是「取消归档」，序列的归档槽
@@ -180,7 +194,11 @@ npm run release -- --bump patch --smoke   # 真发布并冒烟
 ### 0.2.2 起的两个语义变化
 
 `0.2.2-rc.2` 有两条不是 DOM 形状、但会影响插件语义的上游改动。核对细节见
-`docs/compat-0.2.2-rc.2.md`；`0.2.2-rc.3` 复核两项**均仍在**（见 `docs/compat-0.2.2-rc.3.md`）。
+`docs/compat-0.2.2-rc.2.md`；`0.2.2-rc.3` 复核两项**均仍在**（见 `docs/compat-0.2.2-rc.3.md`）；
+`0.3.0-alpha.1` 与 `0.3.0-rc.1` 复核两项**均仍在**——`agents.enter()` 仍单参
+（`core/agent/src/index.ts:542`）、`unarchiveSession` 仍无 try/catch
+（`workspace/workspace/src/index.ts:543`/`:549`），见 `docs/compat-0.3.0-alpha.1.md` 与
+`docs/compat-0.3.0-rc.1.md`。
 
 - **`agents.enter()` 只收一个参数**：`AgentEntry.owner` 字段、`ClientAgentOptions` 的
   `parentAgent` / `isOwnedBy` / `roots()` 都已删除。插件失败回滚仍写
