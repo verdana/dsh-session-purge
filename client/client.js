@@ -30,6 +30,111 @@ window.__ModuleLoader__.load({ id: "dsh-session-purge", factory: (require) => {
 
 	// ── dictionaries ─────────────────────────────────────────────────────────
 	var DICTS = {
+		ru: {
+			"menu.trashSession": "Переместить в корзину",
+			"dialog.cwd": "Папка: {cwd}",
+			"dialog.cwdLabel": "Папка",
+			"dialog.trash.subject": "Сеанс",
+			"dialog.trash.reversible": "Его можно восстановить из корзины в любое время.",
+			"dialog.trash.title": "Переместить в корзину",
+			"dialog.trash.target": "Переместить «{name}» в корзину? Позже это можно восстановить.",
+			"dialog.trash.policy": "Автоочистка: хранить {days} дн.",
+			"dialog.trash.policyOff": "Автоочистка: выкл.",
+			"dialog.trash.done": "В корзину перемещено: «{name}».",
+			"dialog.trash.openBin": "Открыть корзину",
+			"dialog.trash.queued": "Сеанс активен в памяти; он переедет в корзину после перезапуска.",
+			"dialog.locateFail": "Не удалось определить этот сеанс — повторите или перезагрузите страницу.",
+			"bin.title": "Корзина",
+			"bin.count": "Сеансов: {n}",
+			"bin.overline": "Удалённые сеансы",
+			"bin.panel.subtitle": "Восстановить можно в любой момент; просроченные сеансы автоочистка удаляет навсегда.",
+			"bin.page.subtitle": "Удалённые сеансы остаются здесь и доступны для восстановления до конца срока хранения.",
+			"bin.page.footerHint": "Окончательное удаление нельзя отменить",
+			"bin.label.size": "Размер",
+			"bin.label.deleted": "Удалён",
+			"bin.label.id": "ID",
+			"bin.empty.title": "Корзина пуста",
+			"bin.empty.hint": "Удалённые сеансы попадают сюда и доступны для восстановления до конца срока хранения.",
+			"bin.untitled": "Сеанс без названия",
+			"bin.deletedAt": "Удалён {when}",
+			"bin.expiring": "Будет удалён при следующей автоочистке",
+			"bin.restore": "Восстановить",
+			"bin.purge": "Удалить навсегда",
+			"bin.confirm": "Подтвердить",
+			"bin.purging": "Удаление…",
+			"bin.restored": "Восстановлено: «{name}»",
+			"bin.restoreHint": "Восстановлено — обновите страницу (Ctrl+Shift+R), чтобы увидеть",
+			"bin.restoreConflict": "Такой сеанс уже существует, восстановить нельзя",
+			"bin.restoreMissingCwd": "Исходная папка больше не существует; восстановленный сеанс может не появиться в списке",
+			"bin.confirmPurge": "Удалить «{name}» навсегда? Отменить это будет нельзя.",
+			"bin.confirmEmpty": "Удалить все сеансы ({n}, {size}) навсегда? Отменить это будет нельзя.",
+			"bin.emptyAll": "Очистить корзину",
+			"bin.cancel": "Отмена",
+			"bin.loadMore": "Показать ещё",
+			"bin.loading": "Чтение корзины…",
+			"bin.loadFailed": "Не удалось прочитать корзину",
+			"bin.retry": "Повторить",
+			"bin.footer": "Сеансов: {n} · {size}",
+			"bin.emptyPartial": "Не удалось удалить сеансов: {n} — они остаются в списке",
+			"bin.swept": "Автоочистка удалила просроченных сеансов: {n}",
+			"bin.policyOn": "Автоочистка: хранить {days} дн.",
+			"bin.policyOff": "Автоочистка: выкл.",
+			"bin.openFailed": "Не удалось открыть корзину — попробуйте ещё раз",
+			"bin.close": "Закрыть",
+			"bin.settingsHint": "Меню аккаунта (слева внизу) → Настройки → Корзина",
+			"settings.section": "Корзина",
+			"settings.autoClean": "Автоочистка корзины",
+			"settings.autoCleanHint": "Когда выключено, ничего не удаляется автоматически — работает только ручная очистка.",
+			"settings.retention": "Срок хранения",
+			"settings.retentionHint": "Записи старше этого срока удаляются навсегда при следующей очистке.",
+			"settings.retention.forever": "Бессрочно",
+			"settings.retention.days": "{n} дн.",
+			"settings.sweepOnBoot": "Очищать при запуске",
+			"settings.sweepOnBootHint": "Выполнять одну очистку по сроку при каждом запуске dsh web.",
+			"settings.sweepInterval": "Интервал очистки (часы)",
+			"settings.sweepIntervalHint": "1–168 часов; действует сразу, перезапуск не нужен.",
+			"settings.stats": "Сеансов: {n} · {size} · последняя очистка: {when}",
+			"settings.never": "никогда",
+			"settings.sweepNow": "Очистить сейчас",
+			"settings.openBin": "Открыть корзину",
+			"settings.entryPlacement": "Расположение входа",
+			"settings.entryPlacementHint": "Иконка: значок на строке рабочей области, открывает диалог. Меню: строка рядом с «Плагины» / «Автоматизация», открывает целую страницу.",
+			"settings.entryPlacement.icon": "Иконка",
+			"settings.entryPlacement.menu": "Меню",
+			"settings.saveFailed": "Не удалось сохранить настройку — попробуйте ещё раз",
+			"settings.unavailable": "Настройки корзины временно недоступны — повторите",
+			"settings.version": "Версия {version}",
+			"settings.upToDate": "Актуальная версия",
+			"settings.updateAvailable": "Доступна версия {version}",
+			"settings.viewOnNpm": "Открыть на npm",
+			"row.locked": "Сеанс выполняется — остановите его (или дождитесь завершения), чтобы переместить в корзину",
+			"row.trash": "Переместить в корзину",
+			"row.cancel": "Отмена",
+			"row.working": "Выполняется…",
+			"sidebar.trash": "Корзина",
+			"sidebar.trashWithCount": "Корзина ({n})",
+			"time.justNow": "только что",
+			"time.minutes": "{n} мин назад",
+			"time.hours": "{n} ч назад",
+			"time.days": "{n} дн. назад",
+			"error.live": "Сеанс выполняется — остановите его (или дождитесь завершения) и повторите",
+			"error.busy": "Сеанс завершает фоновую работу; повторите через несколько секунд",
+			"error.held": "Не удалось безопасно освободить сеанс; он будет перемещён в корзину при перезапуске",
+			"error.already": "Этот сеанс уже в корзине",
+			"error.unknown": "Запись сеанса не найдена (возможно, её уже нет на диске)",
+			"error.rm": "Ошибка файловой операции (файлы могут быть заблокированы; повторите позже)",
+			"error.storage": "Хранилище сеансов временно недоступно; повторите позже",
+			"error.unavailable": "Отсутствует необходимый сервис среды выполнения",
+			"error.invalid": "Недопустимый идентификатор сеанса",
+			"error.unsupported": "Бэкенд хранилища не поддерживает эту операцию, либо каталог сеанса не удалось подтвердить",
+			"error.conflict": "Такой сеанс уже существует, восстановить нельзя",
+			"error.duplicate": "Сеанс уже в корзине, но его папка ещё на диске; сначала восстановите или удалите запись корзины",
+			"error.origin": "Запрос с другого источника отклонён",
+			"error.bad-request": "Некорректный запрос",
+			"error.too-large": "Слишком большой объём запроса",
+			"error.internal": "Внутренняя ошибка",
+			"error.fallback": "Операция не удалась"
+		},
 		zh: {
 			"menu.trashSession": "移入回收站",
 			"dialog.cwd": "目录：{cwd}",
@@ -611,8 +716,8 @@ window.__ModuleLoader__.load({ id: "dsh-session-purge", factory: (require) => {
 	var BIN_PAGE_SIZE = 50;
 	/** Sidebar anchor labels, in priority order (the add-workspace icon first). */
 	var TRASH_ANCHOR_LABELS = [
-		["添加工作区", "Add workspace"],
-		["视图选项", "View options"]
+		["添加工作区", "Add workspace", "Добавить рабочую область"],
+		["视图选项", "View options", "Посмотреть варианты"]
 	];
 
 	/**
@@ -1246,9 +1351,9 @@ window.__ModuleLoader__.load({ id: "dsh-session-purge", factory: (require) => {
 	//            its Settings row.
 	// A shell that offers neither degrades to a hint, never to a dead click.
 
-	var SETTINGS_TRIGGER_LABELS = ["设置", "Settings"];
-	var ACCOUNT_MENU_LABELS = ["账号菜单", "Account menu"];
-	var SETTINGS_MENU_ITEM_LABELS = ["设置", "Settings"];
+	var SETTINGS_TRIGGER_LABELS = ["设置", "Settings", "Настройки"];
+	var ACCOUNT_MENU_LABELS = ["账号菜单", "Account menu", "Меню аккаунта"];
+	var SETTINGS_MENU_ITEM_LABELS = ["设置", "Settings", "Настройки"];
 
 	/** The first candidate that is visible, outside a menu, and labelled. Pure. */
 	function pickLabeledButton(candidates, labels) {
@@ -1459,7 +1564,8 @@ window.__ModuleLoader__.load({ id: "dsh-session-purge", factory: (require) => {
 	/** Extract the session title from the ⋯ button's aria-label. */
 	function parseAnchorTitle(label) {
 		if (typeof label !== "string" || label === "") return null;
-		var m = label.match(/^会话“(.*)”的操作$/) || label.match(/^Session actions for (.+)$/);
+		var m = label.match(/^会话“(.*)”的操作$/) || label.match(/^Session actions for (.+)$/) ||
+			label.match(/^Действия сеанса для (.+)$/);
 		return m !== null ? m[1] : null;
 	}
 
@@ -1528,12 +1634,13 @@ window.__ModuleLoader__.load({ id: "dsh-session-purge", factory: (require) => {
 	 */
 	var SESSION_MENU_SEQUENCES = [
 		["重命名", "分叉会话", ["归档会话", "取消归档"]],
-		["Rename", "Fork session", ["Archive session", "Unarchive session"]]
+		["Rename", "Fork session", ["Archive session", "Unarchive session"]],
+		["Переименовать", "Создать ответвление сеанса", ["Архив сеанса", "Разархивировать сеанс"]]
 	];
 
 	/** The archive verb, which anchors where the delete entry is inserted. */
-	var ARCHIVE_LABELS = ["归档会话", "Archive session"];
-	var UNARCHIVE_LABELS = ["取消归档", "Unarchive session"];
+	var ARCHIVE_LABELS = ["归档会话", "Archive session", "Архив сеанса"];
+	var UNARCHIVE_LABELS = ["取消归档", "Unarchive session", "Разархивировать сеанс"];
 
 	/**
 	 * Read the menu item labels of one `div[role=menu]`.
@@ -3276,17 +3383,30 @@ window.__ModuleLoader__.load({ id: "dsh-session-purge", factory: (require) => {
 		return null;
 	}
 
+	/**
+	 * Which dictionary an active locale id selects. The plugin ships three
+	 * (zh/en/ru); a locale without one keeps the historical fallback (zh), and
+	 * a regional tag ("ru-RU", "en-GB") selects its base language.
+	 */
+	function pickDict(active) {
+		var id = String(active || "").toLowerCase();
+		if (id === "ru" || id.indexOf("ru-") === 0) return "ru";
+		if (id === "en" || id.indexOf("en-") === 0) return "en";
+		return "zh";
+	}
+
 	function tr(key, params) {
 		var lid = "zh";
 		try {
 			var locale = liveLocale();
 			if (locale !== null && typeof locale.getLocale === "function") {
 				var snap = locale.getLocale();
-				if (snap !== undefined && snap !== null && snap.active === "en") lid = "en";
+				if (snap !== undefined && snap !== null && typeof snap.active === "string") lid = pickDict(snap.active);
 			}
 		} catch (e) {}
-		var dict = DICTS[lid] || DICTS.zh;
+		var dict = DICTS[lid] || DICTS.en;
 		var text = dict[key];
+		if (typeof text !== "string") text = DICTS.en[key];
 		if (typeof text !== "string") text = DICTS.zh[key];
 		if (typeof text !== "string") text = key;
 		if (params !== undefined && params !== null) {
@@ -3357,6 +3477,7 @@ window.__ModuleLoader__.load({ id: "dsh-session-purge", factory: (require) => {
 		nodeFromFiber: nodeFromFiber,
 		fiberOf: fiberOf,
 		captureSessionFromElement: captureSessionFromElement,
+		parseAnchorTitle: parseAnchorTitle,
 		tr: tr,
 		// Recycle-bin surface: pure helpers are unit-tested; the components are
 		// rendered by the probes.

@@ -9,12 +9,56 @@ jobs:
   # every OS: the pure helpers take an injectable path flavor, and the
   # filesystem test additionally exercises the host's real separators, temp
   # directory and recursive removal.
+  #
+  # macOS runs in the separate `test-macos` job below so that pull requests
+  # can skip it while GitHub's hosted macOS runner pool is capacity-constrained.
+  # Its job name stays `test (macos-latest)` to preserve the existing status
+  # check name.
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: |
+          node --check lib/index.js
+          node --check client/client.js
+      - name: Manifest check
+        run: |
+          node -e "
+            const p = require('./package.json');
+            if (!p.dsh || !p.dsh.bundle || !p.dsh.bundle.patch) {
+              throw new Error('package.json must declare dsh.bundle.patch');
+            }
+            const fs = require('fs');
+            const patch = fs.readFileSync(p.dsh.bundle.patch, 'utf8');
+            if (!/-\s*insert:/.test(patch) || !/id:\s*session-purge/.test(patch)) {
+              throw new Error('cordis.patch.yml must insert the session-purge entry');
+            }
+            if (!/name:\s*'?dsh-session-purge'?/.test(patch)) {
+              throw new Error('cordis.patch.yml must name the dsh-session-purge package');
+            }
+            console.log('manifest ok');
+          "
+      - name: Regression tests
+        run: node --test tools/*.test.mjs
+
+  test-macos:
+    name: test (macos-latest)
+    # Temporary: GitHub-hosted macOS runners can stay queued until the
+    # scheduler cancels the job without running a single step. Skip macOS on
+    # pull requests for now, but keep running it on pushes to main.
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
     defaults:
       run:
         shell: bash
