@@ -8,6 +8,8 @@
  *   - tarball 必须有的文件是 lib/index.js + client/client.js（不是 lib/client.js）；
  *   - `--smoke` 不调 release-lab，而是用 tools/smoke-install.mjs 把打出来的
  *     tarball 装进隔离 home，验证「能装 + bundle 层生效 + Host 半边装载」。
+ *     发布后冒烟从「本次发布的目标 registry」装（显式传 --registry，不受本机
+ *     ~/.npmrc 镜像同步延迟影响），并等该版本在 registry 上可见后再试。
  *
  * 为什么不是一行 `npm publish`：本机 `~/.npmrc` 的 registry 指向只读的腾讯
  * 镜像，发布前又有几项事实必须核查。脚本把它们串成带闸门的流水线：
@@ -36,7 +38,7 @@
  *   node scripts/publish-npm.mjs --bump patch --publish
  *                                                    # 升版 → 核查 → 真发 → 打 git commit + tag
  *   node scripts/publish-npm.mjs --publish --otp 123456
- *   node scripts/publish-npm.mjs --publish --smoke   # 发完立刻把发布的版本装进隔离 home
+ *   node scripts/publish-npm.mjs --publish --smoke   # 发完从目标 registry 装发布的版本进隔离 home
  *
  * 走 npm script 时参数要放在 `--` 之后（npm 会吃掉自己认识的开关）：
  *   npm run release:check
@@ -163,7 +165,7 @@ function printHelp() {
   --tag <tag>              发布 dist-tag（默认：预发布版本用 next，正式版用 latest）
   --otp <code>             2FA 一次性验证码
   --provenance             带 provenance 发布（需 CI 与 GitHub Actions 环境）
-  --smoke                  发布成功后把该版本装进隔离 home 冒烟（tools/smoke-install.mjs）
+  --smoke                  发布成功后从目标 registry 把该版本装进隔离 home 冒烟（tools/smoke-install.mjs）
   --keep-tarball           保留打出来的 tarball
 
 发布前修正:
@@ -622,16 +624,45 @@ function createGitTag(version) {
 
 async function smokeTest(tarballPath) {
     step('冒烟：把包装进隔离 home');
-    // 真发布时从 registry 装发布的版本；只核查时（--dry-run-pack 之外）装本地 tarball。
+    // 真发布时从「目标 registry」装发布的版本；只核查时（--dry-run-pack 之外）装本地 tarball。
     const spec = smokeTarget(tarballPath);
-    info(`$ node tools/smoke-install.mjs ${spec}`);
-    const result = await run(process.execPath, ['tools/smoke-install.mjs', spec], { inherit: true });
+    const args = ['tools/smoke-install.mjs', spec];
+    // 只有从 registry 解析规格时才显式指定 registry。不传的话 pnpm 会读本机
+    // ~/.npmrc（这台机器是腾讯镜像），刚发布的新版本往往还没同步过去，会被
+    // 误报成 ERR_PNPM_NO_MATCHING_VERSION。本地 tarball 不需要 registry。
+    const fromRegistry = !existsSync(spec);
+    if (fromRegistry) args.push(`--registry=${opts.registry}`);
+    info(`$ node ${args.join(' ')}`);
+    if (opts.publish && fromRegistry) {
+        const visible = await waitForRegistryVersion(PKG_VERSION);
+        if (!visible) warn(`${opts.registry} 上暂时还查不到 ${PKG_NAME}@${PKG_VERSION}，仍然尝试安装`);
+    }
+    const result = await run(process.execPath, args, { inherit: true });
     if (result.code !== 0) {
         warn('冒烟没通过 —— registry 传播可能要等一会儿，或包本身有问题');
-        warn(`手工重试：node tools/smoke-install.mjs ${spec}`);
+        warn(`手工重试：node ${args.join(' ')}`);
         return;
     }
     ok('安装、bundle 层、Host 半边全部通过');
+}
+
+/** 等目标 registry 的元数据里出现指定版本；最多等 60 秒。只用于发布后的可选冒烟。 */
+async function waitForRegistryVersion(version, timeoutMs = 60_000) {
+    const encoded = PKG_NAME.startsWith('@') ? PKG_NAME.replace('/', '%2f') : PKG_NAME;
+    const deadline = Date.now() + timeoutMs;
+    let announced = false;
+    for (;;) {
+        try {
+            const { status, body } = await registryJson(encoded, opts.registry);
+            if (status === 200 && body?.versions?.[version] !== undefined) return true;
+        } catch { /* 网络抖动，重试到截止时间 */ }
+        if (Date.now() >= deadline) return false;
+        if (!announced) {
+            info(`等待 ${opts.registry} 出现 ${version} …`);
+            announced = true;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
 }
 
 /**

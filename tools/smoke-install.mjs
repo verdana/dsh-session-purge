@@ -24,10 +24,15 @@
  * orphan the real server).
  *
  * Usage:
- *   node tools/smoke-install.mjs <spec> [--keep] [--port 3099] [--timeout 180]
+ *   node tools/smoke-install.mjs <spec> [--registry <url>] [--keep] [--port 3099] [--timeout 180]
  * Examples:
  *   node tools/smoke-install.mjs ./dsh-session-purge.tgz
  *   node tools/smoke-install.mjs dsh-session-purge@0.4.1
+ *   node tools/smoke-install.mjs dsh-session-purge@0.5.13 --registry https://registry.npmjs.org/
+ *
+ * `--registry` 只影响从 registry 解析包名规格时的安装：不传时 pnpm 会用本机
+ * `~/.npmrc` 的 registry（可能是同步有延迟的镜像），传了则与发布流程使用同一个
+ * registry，避免「刚发布、镜还没同步」被误判成冒烟失败。
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -41,7 +46,7 @@ const PKG_NAME = 'dsh-session-purge';
 
 // ── args ─────────────────────────────────────────────────────────────────────
 const argv = process.argv.slice(2);
-const VALUE_FLAGS = new Set(['--port', '--timeout']);
+const VALUE_FLAGS = new Set(['--port', '--timeout', '--registry']);
 const positionals = [];
 const flags = new Map();
 for (let i = 0; i < argv.length; i += 1) {
@@ -54,6 +59,7 @@ const spec = positionals[0];
 const keep = flags.has('--keep');
 const serverPort = Number(flags.get('--port') ?? 3099);
 const STEP_TIMEOUT_MS = Number(flags.get('--timeout') ?? 180) * 1000;
+const registry = typeof flags.get('--registry') === 'string' ? flags.get('--registry') : '';
 
 if (spec === undefined) {
     process.stderr.write('usage: node tools/smoke-install.mjs <spec> [--keep] [--port N] [--timeout S]\n');
@@ -182,8 +188,10 @@ try {
         'utf8',
     );
 
-    step(`安装：dsh plugin --profile web add ${spec}`);
-    const add = await run('dsh', ['plugin', '--profile', 'web', 'add', spec], {
+    const addArgs = ['plugin', '--profile', 'web', 'add', spec];
+    if (registry !== '') addArgs.push(`--registry=${registry}`);
+    step(`安装：dsh ${addArgs.join(' ')}`);
+    const add = await run('dsh', addArgs, {
         cwd: home,
         env: { DSH_HOME: home },
         inherit: true,

@@ -135,8 +135,14 @@ Windows 上 `tools/trash.test.mjs` 的收尾清理偶尔会对 symlink/junction 
 
 ```sh
 npm run release:check                     # 六道闸门 + tarball 清单，不发布
-npm run release -- --bump patch --smoke   # 真发布并冒烟
+npm run release -- --bump patch           # 真发布（不跑冒烟）
+npm run release -- --bump patch --smoke   # 真发布；发完从目标 registry 冒烟
 ```
+
+`--smoke` 是可选步骤：它会在隔离 home 里安装刚发布的版本、启动 `dsh web` 并检查插件路由。
+发布后冒烟显式使用与发布相同的 `--registry`（默认官方 registry），不读本机 `~/.npmrc` 的镜像配置；
+并且会先等该版本在目标 registry 上可见，避免把镜像同步延迟误报成包有问题。即使冒烟失败，
+此时发布、tag 与后续清理已经完成，脚本只给出警告。
 
 **版本号归发布脚本管**（`--bump` 会跑 `npm version`、提交、打 tag）。特性提交里
 不要手工改 `package.json` 的 version。参数说明：`node scripts/publish-npm.mjs --help`。
@@ -150,7 +156,7 @@ npm run release -- --bump patch --smoke   # 真发布并冒烟
 在发布前单独提交好**——指望发布提交把文档改动带上，它不会带，改了也只会变成孤儿脏文件。
 （这也是为什么文档里不再写「当前发布是 X」：写在那儿就得靠人补，而没人提醒。）
 
-发布前先确认工作树干净，再按需要 `npm run release -- --bump patch --smoke`。
+发布前先确认工作树干净，再按需要 `npm run release -- --bump patch`（要顺带验证安装就加 `--smoke`）。
 
 ## 跨版本兼容
 
