@@ -7,7 +7,7 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [未发布]
+## [0.5.13] - 2026-12-28
 
 ### 变更
 
@@ -283,7 +283,8 @@
 - 保留期自动清理：默认保留 30 天，启动时与每 6 小时各扫一次。
 - 侧边栏「工作区」行的回收站入口、回收站面板、设置页（`settings.section`）与自动清理设置。
 
-[未发布]: https://github.com/verdana/dsh-session-purge/compare/v0.5.12...HEAD
+[未发布]: https://github.com/verdana/dsh-session-purge/compare/v0.5.13...HEAD
+[0.5.13]: https://github.com/verdana/dsh-session-purge/compare/v0.5.12...v0.5.13
 [0.5.12]: https://github.com/verdana/dsh-session-purge/compare/v0.5.11...v0.5.12
 [0.5.11]: https://github.com/verdana/dsh-session-purge/compare/v0.5.10...v0.5.11
 [0.5.10]: https://github.com/verdana/dsh-session-purge/compare/v0.5.9...v0.5.10
